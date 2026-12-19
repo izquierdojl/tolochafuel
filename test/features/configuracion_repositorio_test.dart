@@ -103,6 +103,45 @@ void main() {
     expect(ajustes.tema, ThemeMode.system);
   });
 
+  test('actualizaciones: valores por defecto tolerantes', () async {
+    final ajustes = await ConfiguracionRepositorio().cargar();
+
+    expect(ajustes.comprobarActualizaciones, isTrue);
+    expect(ajustes.ultimaComprobacionActualizacion, isNull);
+    expect(ajustes.versionActualizacionDescartada, isNull);
+  });
+
+  test('actualizaciones: ida y vuelta de las tres claves', () async {
+    final cuando = DateTime(2026, 12, 19, 10, 30);
+    await ConfiguracionRepositorio().guardar(
+      Ajustes(
+        comprobarActualizaciones: false,
+        ultimaComprobacionActualizacion: cuando,
+        versionActualizacionDescartada: 'v0.11.0',
+      ),
+    );
+
+    final ajustes = await ConfiguracionRepositorio().cargar();
+
+    expect(ajustes.comprobarActualizaciones, isFalse);
+    expect(ajustes.ultimaComprobacionActualizacion, cuando);
+    expect(ajustes.versionActualizacionDescartada, 'v0.11.0');
+  });
+
+  test('actualizaciones: valores inválidos vuelven al defecto', () async {
+    SharedPreferences.setMockInitialValues({
+      ConfiguracionRepositorio.claveComprobarActualizaciones: 'si',
+      ConfiguracionRepositorio.claveUltimaComprobacion: 'ayer',
+      ConfiguracionRepositorio.claveVersionDescartada: '',
+    });
+
+    final ajustes = await ConfiguracionRepositorio().cargar();
+
+    expect(ajustes.comprobarActualizaciones, isTrue);
+    expect(ajustes.ultimaComprobacionActualizacion, isNull);
+    expect(ajustes.versionActualizacionDescartada, isNull);
+  });
+
   test(
     'ignora valores inválidos y protege Configuración como inicial',
     () async {

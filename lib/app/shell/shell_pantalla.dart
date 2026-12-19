@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../features/actualizaciones/ui/aviso_actualizacion.dart';
 import '../../features/avisos/data/aviso_notificacion.dart';
 import '../../features/avisos/services/navegacion_avisos.dart';
 import '../../features/avisos/ui/avisos_controller.dart';
@@ -145,14 +146,21 @@ class _ShellPantallaState extends State<ShellPantalla>
             seccion: shell.seccion,
             onSeleccionar: _seleccionar,
           ),
-          body: IndexedStack(
-            index: SeccionApp.values.indexOf(shell.seccion),
+          body: Column(
             children: [
-              for (final seccion in SeccionApp.values)
-                if (shell.visitada(seccion))
-                  _construir(seccion)
-                else
-                  const SizedBox.shrink(),
+              const AvisoActualizacion(),
+              Expanded(
+                child: IndexedStack(
+                  index: SeccionApp.values.indexOf(shell.seccion),
+                  children: [
+                    for (final seccion in SeccionApp.values)
+                      if (shell.visitada(seccion))
+                        _construir(seccion)
+                      else
+                        const SizedBox.shrink(),
+                  ],
+                ),
+              ),
             ],
           ),
         ),

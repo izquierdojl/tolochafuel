@@ -5,6 +5,12 @@ String formatearPrecio(double? precio, {String unidad = 'L'}) {
   return '${precio.toStringAsFixed(3).replaceAll('.', ',')} €/$unidad';
 }
 
+String formatearTamanoArchivo(int bytes) {
+  if (bytes < 0) return '—';
+  if (bytes < 1024 * 1024) return '${(bytes / 1024).round()} KB';
+  return '${(bytes / (1024 * 1024)).round()} MB';
+}
+
 String formatearDistancia(double? distanciaKm) {
   if (distanciaKm == null) return '';
   return 'a ${distanciaKm.toStringAsFixed(1).replaceAll('.', ',')} km';
