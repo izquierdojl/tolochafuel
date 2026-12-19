@@ -99,7 +99,7 @@
   verificar que ambos terminan sin errores.
 - [x] 5.3 Ejecutar `npm run verify` (`dart format` + `flutter analyze` +
   `flutter test`) y dejarlo en verde.
-- [ ] 5.4 Verificación manual en emulador (y dispositivo real si se tiene):
+- [x] 5.4 Verificación manual en emulador (y dispositivo real si se tiene):
   instalar una build release firmada con el keystore local anterior a la última
   publicada, comprobar desde Acerca de sin red y con red, descargar la actualización
   más reciente publicada, conceder el permiso de instalación la primera vez desde
@@ -128,7 +128,15 @@
   instalaciones anteriores (reinstalación única); tras esa publicación, el bucle
   completo de esta tarea se cerrará instalando una build antigua firmada con la
   nueva clave en el emulador.
-- [ ] 5.5 Verificación manual en escritorio: en Linux comprobar que el banner y
+  Resultado final (emulador `Medium_Phone_API_37.0`, 2026-12-19, tras publicar
+  `v0.11.0`): instalada la build `0.9.3+18` firmada con la nueva clave, la app mostró
+  el banner de `v0.11.0` al abrir en frío; se cambió el tema a oscuro, se concedió el
+  permiso de instalación desde el flujo guiado, la app descargó los ~55 MB verificando
+  el sha256, abrió el instalador del sistema, superó el escaneo de Play Protect
+  («looks safe») y completó la instalación: `versionName=0.11.0`, `versionCode=21`,
+  `firstInstallTime` conservado (2026-12-19 23:02:27) y, al reabrir, tema oscuro
+  persistido y sin banner.
+- [x] 5.5 Verificación manual en escritorio: en Linux comprobar que el banner y
   «Comprobar ahora» detectan la release y que «Actualizar» abre la página de la
   release en el navegador; confirmar que `flutter build windows` y
   `flutter build linux` siguen compilando (CI también lo valida en el PR).
@@ -140,6 +148,14 @@
   que el banner y la apertura de la página de la release en Linux quedan cubiertos
   por los widget tests. `flutter build windows` no se puede ejecutar desde este
   host Linux; lo valida la CI en el PR.
+  Actualización (2026-12-19): el workflow de la release de `v0.11.0` compiló en verde
+  los jobs de Android, Windows y Linux, y en el escritorio real, forzando la
+  comprobación (fecha de última comprobación retirada de las preferencias locales),
+  se capturó el banner en Linux («TolochaFuel v0.11.0 está disponible (11 MB)» con
+  «Ver descarga»). El clic real en «Ver descarga» no se pudo ejercitar (sesión
+  Wayland sin inyección de puntero disponible); la apertura de la página de la
+  release queda cubierta por los widget tests y por el mismo mecanismo
+  `url_launcher` que ya usan los enlaces de Acerca de en escritorio.
 
 ## Workflow follow-up
 
