@@ -6,8 +6,8 @@
 
 | Herramienta | Versión / ruta |
 | --- | --- |
-| Flutter | Stable **3.50.1** (fijada en CI); SDK local en `~/flutter` |
-| Dart | `^3.14.0`, incluido con Flutter |
+| Flutter | Stable **3.50.3** (fijada en CI); SDK local en `~/flutter` |
+| Dart | `^3.14.0` (Dart 3.14.3, incluido con Flutter) |
 | JDK | 21 |
 | Android SDK | `~/Android/Sdk` (con `adb` en `platform-tools`) |
 | Node.js | 22 (`.nvmrc`), para scripts, Commitlint y OpenSpec |

@@ -97,6 +97,25 @@ class ConfiguracionPantalla extends StatelessWidget {
             ],
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Text('Actualizaciones', style: tema.textTheme.titleMedium),
+        ),
+        SwitchListTile(
+          contentPadding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          title: const Text('Comprobar actualizaciones al abrir la app'),
+          subtitle: const Text(
+            'Al abrir TolochaFuel se consulta en GitHub cuál es la última '
+            'versión, como mucho una vez al día y sin enviar datos personales '
+            '(ni ubicación ni precios). En Android, «Actualizar» descarga el '
+            'APK dentro de la app y lo instala con el instalador del sistema; '
+            'en escritorio abre la descarga en el navegador. Puedes '
+            'desactivarlo; la comprobación manual en «Acerca de» seguirá '
+            'disponible.',
+          ),
+          value: config.comprobarActualizaciones,
+          onChanged: config.cambiarComprobacionActualizaciones,
+        ),
         ListTile(
           leading: const Icon(Icons.info_outline),
           title: const Text('Acerca de…'),

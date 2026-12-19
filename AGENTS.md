@@ -21,7 +21,7 @@ change propuesto.
 
 | Capa | Decisión |
 |---|---|
-| Framework | Flutter estable (versión fijada en CI: 3.50.1; SDK local en `~/flutter`). |
+| Framework | Flutter estable (versión fijada en CI: 3.50.3 / Dart 3.14.3; SDK local en `~/flutter`). |
 | UI | `material_ui` (paquete oficial de Material) sobre Flutter; `flutter/material.dart` está obsoleto en 3.50. |
 | Lenguaje | Dart estricto con `flutter_lints`; `dart format` como formateador. |
 | Datos | API pública `https://api.preciosgasolina.es/v1` — **sin backend propio**. HTTP con el paquete `http`. |
@@ -41,8 +41,10 @@ decisión explícita del usuario y actualización de este documento.
 
 - **Estructura**: `lib/app` (arranque, tema, rutas) · `lib/core` (cliente API, modelos,
   utilidades) · `lib/features/<feature>/` (`data/` repositorio + `ui/` pantallas y widgets).
-- El **único** punto que habla con la API es el cliente de `lib/core/api`; los
-  repositorios de cada feature lo consumen.
+- El **único** punto que habla con la API de precios es el cliente de `lib/core/api`;
+  los repositorios de cada feature lo consumen. El servicio de actualizaciones
+  (`lib/core/services`) es el único que habla con la API de GitHub, para consultar y
+  descargar la release publicada (§4).
 - **Sin lógica de negocio en widgets**: las pantallas llaman a repositorios/servicios.
 - **Tema centralizado** en `lib/app/theme` con la paleta de tolocharadio; nunca colores
   literales en widgets.
@@ -61,6 +63,14 @@ decisión explícita del usuario y actualización de este documento.
 - **Licencia de los datos**: CC BY 4.0; no se relicencian con el código.
 - Límites de la API: 120 peticiones/min por IP (30/min en consultas pesadas), `limit`
   ≤ 50, radio ≤ 50 km, histórico ≤ 90 días.
+- **Segundo destino externo (actualizaciones)**: solo al abrir la app y como mucho una
+  vez al día si no se desactiva en Configuración, consulta pública a la API de GitHub
+  (`releases/latest` de este repositorio) para saber cuál es la última versión
+  publicada; sin datos personales (nunca la ubicación ni los precios consultados) y
+  nunca en segundo plano con la app cerrada. En Android, «Actualizar» descarga el APK
+  dentro de la app, verifica su sha256 contra el `digest` de la release y abre el
+  instalador del sistema (permiso en §5); en Windows y Linux solo se abre la descarga
+  en el navegador, sin auto-reemplazo de binarios.
 - **Atribución obligatoria y visible** (CC BY 4.0): «Gasolina hoy (preciosgasolina.es),
   con datos del Ministerio para la Transición Ecológica y el Reto Demográfico».
 - La atribución y la frescura de los datos viven en Configuración → Acerca de, no junto
@@ -70,7 +80,10 @@ decisión explícita del usuario y actualización de este documento.
 ## 5. Plataformas
 
 - **Android**: plataforma principal. El permiso de ubicación se pide solo al usarlo y
-  nunca se añaden permisos innecesarios.
+  nunca se añaden permisos innecesarios. Excepción justificada:
+  `REQUEST_INSTALL_PACKAGES`, solo para abrir el instalador del sistema sobre el APK
+  descargado desde GitHub Releases tras verificar su sha256; la confirmación final de
+  instalar es siempre del sistema, nunca de la app.
 - **Windows**: plataforma secundaria; debe mantenerse compilando (`flutter build windows`
   en CI). Ubicación con fallback manual; «navegar» abre Google Maps en el navegador.
 - **Linux**: plataforma secundaria de escritorio; se publican tar.gz, AppImage y Flatpak
@@ -150,7 +163,11 @@ decisión explícita del usuario y actualización de este documento.
   GitHub Releases. El APK se firma con el keystore de release, materializado desde los
   secretos `ANDROID_KEYSTORE_*` (nunca en el repo; copia de seguridad local en
   `~/keystores/tolochafuel/`), de modo que las actualizaciones se instalan encima sin
-  desinstalar; Play Store sigue aplazado como change futuro.
+  desinstalar; Play Store sigue aplazado como change futuro. La clave vigente se generó
+  el 2026-12-19 (huella SHA-256 `31f48c3494f4f4d62e822c4e04691f7dfcbea88872f04dfdfe5a1ac417cf0980`)
+  porque la anterior no estaba en la máquina de desarrollo: la primera release firmada
+  con ella no puede actualizar encima de las instalaciones anteriores y exige reinstalar
+  una vez; desde ahí las actualizaciones conservan la firma.
 - **Sin Docker**: la app no tiene servidor; los datos se consumen directamente de la API
   pública. Esta decisión es cerrada (revisable solo con decisión explícita del usuario).
 

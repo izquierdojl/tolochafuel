@@ -1,0 +1,8 @@
+tipo: infra
+id: 708a4e18
+titulo: "actualiza dependencias Dart y fija Flutter 3.50.3"
+autor:
+  nombre: "izquierdojl"
+  email: "izquierdojl@users.noreply.github.com"
+fecha: "2026-12-19T21:21:22+01:00"
+branch: dev

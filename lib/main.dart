@@ -1,8 +1,15 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
 import 'app/shell/shell_pantalla.dart';
 import 'app/theme/app_theme.dart';
+import 'core/services/actualizaciones.dart';
+import 'core/services/instalador.dart';
+import 'core/services/plataforma_actualizaciones.dart';
+import 'features/actualizaciones/ui/actualizaciones_controller.dart';
 import 'features/alias/ui/alias_controller.dart';
 import 'features/avisos/services/navegacion_avisos.dart';
 import 'features/avisos/services/notificaciones_locales.dart';
@@ -46,6 +53,20 @@ Future<void> main() async {
     programador: ProgramadorWorkManager(),
   );
   await avisos.reconciliar();
+  String? versionInstalada;
+  try {
+    versionInstalada = (await PackageInfo.fromPlatform()).version;
+  } catch (_) {
+    versionInstalada = null;
+  }
+  final actualizaciones = ActualizacionesController(
+    servicio: const ServicioActualizacionesHttp(),
+    instalador: const ServicioInstaladorCanal(),
+    configuracion: configuracion,
+    versionInstalada: versionInstalada,
+    plataforma: plataformaActualizacionActual(),
+  );
+  unawaited(actualizaciones.comprobarAlAbrir());
   runApp(
     TolochaFuelApp(
       favoritos: favoritos,
@@ -53,6 +74,7 @@ Future<void> main() async {
       alias: alias,
       avisos: avisos,
       navegacionAvisos: navegacionAvisos,
+      actualizaciones: actualizaciones,
     ),
   );
 }
@@ -65,6 +87,7 @@ class TolochaFuelApp extends StatelessWidget {
     required this.alias,
     this.avisos,
     this.navegacionAvisos,
+    this.actualizaciones,
   });
 
   final FavoritosController favoritos;
@@ -72,6 +95,7 @@ class TolochaFuelApp extends StatelessWidget {
   final AliasController alias;
   final AvisosController? avisos;
   final NavegacionAvisosController? navegacionAvisos;
+  final ActualizacionesController? actualizaciones;
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +115,8 @@ class TolochaFuelApp extends StatelessWidget {
         if (avisos != null) ChangeNotifierProvider.value(value: avisos!),
         if (navegacionAvisos != null)
           ChangeNotifierProvider.value(value: navegacionAvisos!),
+        if (actualizaciones != null)
+          ChangeNotifierProvider.value(value: actualizaciones!),
       ],
       child: Consumer<ConfiguracionController>(
         builder: (context, config, _) => MaterialApp(

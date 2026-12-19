@@ -40,6 +40,7 @@ class NotificacionesLocales implements NotificacionesServicio {
           appName: 'TolochaFuel',
           appUserModelId: 'com.izquierdojl.tolochafuel',
           guid: '6f1c2f5e-3a4b-4c8d-9e2f-1a3b5c7d9e0f',
+          groupName: grupo,
         ),
       );
       await _plugin.initialize(

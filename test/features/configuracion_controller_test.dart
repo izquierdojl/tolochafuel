@@ -104,6 +104,27 @@ void main() {
     expect(controller.pantallaInicial, SeccionApp.cercanas);
   });
 
+  test('las preferencias de actualización se aplican y persisten', () async {
+    final repositorio = RepositorioFalso();
+    final controller = ConfiguracionController(repositorio: repositorio);
+    await controller.cargar();
+
+    expect(controller.comprobarActualizaciones, isTrue);
+
+    await controller.cambiarComprobacionActualizaciones(false);
+    expect(controller.comprobarActualizaciones, isFalse);
+    expect(repositorio.guardados!.comprobarActualizaciones, isFalse);
+
+    final cuando = DateTime(2026, 12, 19, 12);
+    await controller.registrarComprobacionActualizacion(cuando);
+    expect(controller.ultimaComprobacionActualizacion, cuando);
+    expect(repositorio.guardados!.ultimaComprobacionActualizacion, cuando);
+
+    await controller.descartarVersionActualizacion('v0.11.0');
+    expect(controller.versionActualizacionDescartada, 'v0.11.0');
+    expect(repositorio.guardados!.versionActualizacionDescartada, 'v0.11.0');
+  });
+
   test('si falla el guardado avisa sin perder el cambio en memoria', () async {
     final controller = ConfiguracionController(
       repositorio: RepositorioFalso()..fallarGuardado = true,

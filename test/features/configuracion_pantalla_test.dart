@@ -135,6 +135,34 @@ void main() {
     expect(find.text('Buscar'), findsOneWidget);
   });
 
+  testWidgets('el interruptor de actualizaciones refleja y persiste el valor', (
+    tester,
+  ) async {
+    final repositorio = RepositorioFalso();
+    final controller = ConfiguracionController(repositorio: repositorio);
+    await controller.cargar();
+
+    await tester.pumpWidget(_pantalla(controller));
+    await tester.pumpAndSettle();
+
+    final interruptor = find.widgetWithText(
+      SwitchListTile,
+      'Comprobar actualizaciones al abrir la app',
+    );
+    await tester.scrollUntilVisible(interruptor, 200);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('una vez al día'), findsOneWidget);
+    expect(tester.widget<SwitchListTile>(interruptor).value, isTrue);
+
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+
+    expect(controller.comprobarActualizaciones, isFalse);
+    expect(repositorio.guardados!.comprobarActualizaciones, isFalse);
+    expect(tester.widget<SwitchListTile>(interruptor).value, isFalse);
+  });
+
   testWidgets('Acerca de muestra atribución y licencias CC BY 4.0 y MIT', (
     tester,
   ) async {
@@ -144,6 +172,9 @@ void main() {
     await tester.pumpWidget(_pantalla(controller));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('Acerca de…'), 200);
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Acerca de…'));
     await tester.pumpAndSettle();
 
@@ -151,9 +182,17 @@ void main() {
     expect(find.text('TolochaFuel'), findsOneWidget);
     expect(find.textContaining('Ministerio'), findsWidgets);
     expect(find.text(MetaDatos.atribucionPorDefecto), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Licencia CC BY 4.0'), 200);
+    await tester.pumpAndSettle();
+
     expect(find.textContaining('CC BY 4.0'), findsOneWidget);
     expect(find.text('Licencia MIT del código'), findsOneWidget);
     expect(find.textContaining('código'), findsWidgets);
+
+    await tester.scrollUntilVisible(find.text('Código en GitHub'), 200);
+    await tester.pumpAndSettle();
+
     expect(find.text('Código en GitHub'), findsOneWidget);
   });
 }

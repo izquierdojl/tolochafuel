@@ -21,6 +21,14 @@ class ConfiguracionController extends ChangeNotifier {
 
   SeccionApp get pantallaInicial => ajustes.pantallaInicial;
 
+  bool get comprobarActualizaciones => ajustes.comprobarActualizaciones;
+
+  DateTime? get ultimaComprobacionActualizacion =>
+      ajustes.ultimaComprobacionActualizacion;
+
+  String? get versionActualizacionDescartada =>
+      ajustes.versionActualizacionDescartada;
+
   Future<void> cargar() async {
     try {
       ajustes = await repositorio.cargar();
@@ -50,6 +58,15 @@ class ConfiguracionController extends ChangeNotifier {
 
   Future<void> cambiarCriterioEconomicas(CriterioEconomicas criterio) =>
       _aplicar(ajustes.copyWith(criterioEconomicas: criterio));
+
+  Future<void> cambiarComprobacionActualizaciones(bool valor) =>
+      _aplicar(ajustes.copyWith(comprobarActualizaciones: valor));
+
+  Future<void> registrarComprobacionActualizacion(DateTime cuando) =>
+      _aplicar(ajustes.copyWith(ultimaComprobacionActualizacion: cuando));
+
+  Future<void> descartarVersionActualizacion(String etiqueta) =>
+      _aplicar(ajustes.copyWith(versionActualizacionDescartada: etiqueta));
 
   Future<void> _aplicar(Ajustes nuevos) async {
     ajustes = nuevos;
