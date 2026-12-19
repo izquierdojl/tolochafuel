@@ -16,7 +16,7 @@ if (tieneFirmaRelease) {
 
 android {
     namespace = "com.izquierdojl.tolochafuel"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
