@@ -97,3 +97,4 @@ operations:
         tocar la versión a mano salvo decisión explícita del usuario.
 githubCopilot:
   cloudAgent: true
+skillsScope: project
